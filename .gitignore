@@ -1,0 +1,15 @@
+# Node.js
+node_modules/
+.env
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+chat.db
+
+# Logs
+logs
+*.log
+
+# OS
+Thumbs.db
