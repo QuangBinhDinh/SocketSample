@@ -35,16 +35,27 @@ app.get("/", (req, res) => {
 io.on("connection", async (socket) => {
   console.log("A user connected");
 
-  socket.on("CHAT_CHANNEL_1", async (msg) => {
+  socket.on("CHAT_CHANNEL_1", async (msg, clientOffset, callback) => {
     let result;
     try {
       // store the message in the database
-      result = await db.run("INSERT INTO messages (content) VALUES (?)", msg);
+      result = await db.run(
+        "INSERT INTO messages (content, client_offset) VALUES (?, ?)",
+        msg,
+        clientOffset
+      );
     } catch (e) {
+      if (e.errno === 19 /* SQLITE_CONSTRAINT */) {
+        // the message was already inserted, so we notify the client
+        callback();
+      } else {
+        // nothing to do, just let the client retry
+      }
       return;
     }
     // include the offset with the message
     io.emit("CHAT_CHANNEL_1", msg, result.lastID);
+    callback();
   });
 
   // server delivers missed messages

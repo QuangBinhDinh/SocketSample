@@ -64,10 +64,14 @@
     </form>
     <script src="/socket.io/socket.io.js"></script>
     <script>
+      let counter = 0;
+
       var socket = io({
         auth: {
           serverOffset: 0,
         },
+        ackTimeout: 10000,
+        retries: 3,
       });
       var form = document.getElementById("form");
       var input = document.getElementById("input");
@@ -77,7 +81,8 @@
         e.preventDefault();
         console.log("Submitting message:", input.value);
         if (input.value) {
-          socket.emit("CHAT_CHANNEL_1", input.value);
+          const clientOffset = `${socket.id}-${counter++}`;
+          socket.emit("CHAT_CHANNEL_1", input.value, clientOffset);
           // socket
           //   .timeout(3000)
           //   .emit("WITH_CALLBACK", input.value, (err, response1, response2) => {
